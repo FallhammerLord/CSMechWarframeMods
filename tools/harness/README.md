@@ -84,6 +84,15 @@ Renders the Cypher System's own actor sheets, item sheets and small forms with F
 then screenshots each tab with and without the module's dark theme. Pass a name filter to
 `system-preview.mjs` (for example `npc` or `item-`) to shoot fewer.
 
+## XP in the roll dialog
+
+```sh
+node xp-test.mjs
+```
+
+Checks XP as a pool (scripts/adapter/xp-pool.js) against stand-ins for the system's roll dialog
+and chat card handlers: the false "not enough XP" check, the reroll crash, and Regain points.
+
 ## Large card behaviour
 
 ```sh

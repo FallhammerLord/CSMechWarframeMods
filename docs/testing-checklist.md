@@ -17,6 +17,7 @@ In `tools/harness`, with the environment from its README:
 - [ ] `node popover-test.mjs` passes.
 - [ ] `node chat-test.mjs` passes.
 - [ ] `node editor-test.mjs` passes.
+- [ ] `node xp-test.mjs` passes.
 
 ## Load
 
@@ -40,7 +41,8 @@ In `tools/harness`, with the environment from its README:
 ## Rolls
 
 - [ ] A card's d20 opens the All-in-One dialog; the roll posts to chat and pays its cost.
-- [ ] An XP-cost ability opens the dialog with XP selected, and paying takes XP.
+- [ ] An XP-cost ability opens the dialog with XP selected. With enough XP, add Effort: Roll and Pay stay enabled, and rolling takes the XP.
+- [ ] On that roll's chat card: reroll works (no console error), and Regain points returns the XP.
 - [ ] A natural 19 lights the minor star, a 20 the major; clicking a lit star clears it. Rolling again doesn't clear either.
 
 ## Chat cards

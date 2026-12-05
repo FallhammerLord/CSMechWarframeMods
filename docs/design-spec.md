@@ -512,3 +512,19 @@ Notes, GM Notes and Description use Foundry's `<prose-mirror>` element as Foundr
 - **Mode:** `toggled`: reading view (enriched HTML) with Foundry's edit button; the toolbar's Save stores the value (the sheet's submit-on-change saves it to the actor) and returns to reading view ([API](https://foundryvtt.com/api/classes/foundry.applications.elements.HTMLProseMirrorElement.html)). Observers get a plain read-only block.
 - **Layout:** core v14 sizes the box from `--min-height` and absolutely positions `.editor-content` over it; the core `content-sized` class flows the text below the toolbar instead. The sheet sets `--min-height: 300px`, uses `content-sized`, and makes only the wrapper holding the text fill the rest of the box. The toolbar and its buttons keep Foundry's styles. Lesson from rc.4 to rc.7: overriding the toolbar's height, the box's padding or the content's position fights core and misplaces the layers.
 - **Test:** `editor-test.mjs` stands in the element's markup and those core rules.
+
+## 23. XP in the All-in-One dialog (1.0.0-rc.10)
+
+`xp-pool.js` owns XP as a pool. The system defines and pays an XP pool but three of its paths treat
+XP as missing (baseline 3.5.2); the module covers them without changing system code:
+
+- **Availability check:** the dialog compares the cost against 0 points for XP. On render with pool
+  XP, the module compares `summaryTotalCost` against the actor's XP (or Rule-breaking rolls), removes
+  the false message, corrects `summaryNotEnoughPointsString` and `disabledButton` in the dialog's
+  data (its next update derives the buttons from them), and sets the buttons' `disabled` class.
+- **Reroll:** the system reads `actor.system.pools[pool].edge`. A capture-phase click listener on the
+  chat card's reroll link defines a non-enumerable, configurable `pools.xp = {edge: 0}` on the
+  prepared data just before the system's handler runs; nothing is saved.
+- **Regain points:** a capture-phase listener refunds `system.basic.xp` for the card's own user and
+  an owner; the system's handler then posts its message.
+- The dialog's data is `app.object` (AppV1, 3.5.2) or `app.options.data` (AppV2, system `develop`).

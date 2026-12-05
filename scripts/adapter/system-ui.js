@@ -3,7 +3,7 @@
  * - The system's windows (actor and item sheets, roll dialog, forms) can be dark (system-dark.js):
  *   a card-sheet actor's follow that sheet's theme, the rest follow the player's setting.
  * - The roll dialog and roll chat cards show custom pool names.
- * - The roll dialog can pay from XP.
+ * - The roll dialog can pay from XP, with fixes for the system's XP gaps (xp-pool.js).
  * - A roll's minor or major effect is marked on the actor for the portrait indicators.
  * - Item sheets get the resource, socket and artifact-link fields (spec §15-17).
  * - Chat cards open with item text and roll details collapsed or expanded, per player.
@@ -11,7 +11,8 @@
  */
 
 import {MODULE_ID, t} from "../constants.js";
-import {LINKABLE_TYPES, applyPoolNames, itemPool, setRollEffect} from "./cypher.js";
+import {LINKABLE_TYPES, applyPoolNames, setRollEffect} from "./cypher.js";
+import {dialogData, enableXpPool, patchXpChatButtons} from "./xp-pool.js";
 import {applyChatDisclosure} from "./chat-cards.js";
 import {CypherCardSheet} from "../sheet/card-sheet.js";
 import {effectiveTheme} from "../sheet/theme.js";
@@ -36,31 +37,13 @@ const darkFor = (actor, root) => (usesCardSheet(actor)
   : systemDarkWanted(root.ownerDocument));
 
 function onRenderRollDialog(app, html) {
-  const actor = fromUuidSync(app.object?.actorUuid ?? "");
+  const actor = fromUuidSync(dialogData(app)?.actorUuid ?? "");
   const root = rootOf(app, html);
   if (!root) return;
   applySystemDark(root, darkFor(actor, root), "ccs-aio");
   if (!usesCardSheet(actor)) return;
   enableXpPool(app, root, actor);
   applyPoolNames(root.querySelector(".window-content") ?? root, actor, {skip: null});
-}
-
-/**
- * Let the dialog pay from XP: add XP to its pool choices (the system defines the choice but
- * doesn't offer it). An XP-cost item arrives as "Any pool" (item-actions.js poolOverride) and is
- * switched to XP once, through the form's own change handling so the summary recalculates.
- */
-function enableXpPool(app, root, actor) {
-  const select = root.querySelector('select[name="pool"]');
-  if (!select) return;
-  if (!select.querySelector('option[value="XP"]')) select.add(new Option(game.i18n.localize("CYPHERSYSTEM.XP"), "XP"));
-  if (app.object.pool === "XP") select.value = "XP";
-  const item = app.object.itemID ? actor.items.get(app.object.itemID) : null;
-  if (!app._ccsXpApplied && item && itemPool(item) === "XP" && app.object.pool === "Pool") {
-    app._ccsXpApplied = true;
-    select.value = "XP";
-    select.dispatchEvent(new Event("change", {bubbles: true}));
-  }
 }
 
 /** Item sheets (every type) of items owned by a card-sheet actor follow that sheet's theme. */
@@ -170,6 +153,7 @@ function onRenderChatMessage(message, html) {
   const root = html instanceof HTMLElement ? html : html?.[0];
   if (!root) return;
   applyChatDisclosure(root);
+  patchXpChatButtons(root);
   const uuid = message.flags?.data?.actorUuid;
   if (!uuid) return;
   const actor = fromUuidSync(uuid);

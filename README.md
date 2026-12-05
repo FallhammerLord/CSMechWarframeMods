@@ -30,7 +30,6 @@ Sheet data the system doesn't know about (sockets, links, charges, effect stars,
 - On the default sheet, socketed cyphers show as ordinary cyphers.
 - If there isn't room beside the large card, an item sheet opened with **Edit** partly sits under it.
 - Dark system windows hide the GM's sheet background choice. After switching Foundry's theme, reopen any open system windows.
-- Rerolling an XP-paid roll from its chat card errors. This is a Cypher System issue.
 
 ## Install for testing
 
@@ -54,6 +53,7 @@ Enable **Cypher Card Sheet** in your world. Then, on a PC's sheet, open **Sheet*
 | `scripts/adapter/` | The only code that reads Cypher System data or calls the system; fix data-path changes here. `cypher.js` re-exports `actor.js`, `options.js` (per-actor settings, sheet design), `items.js` (cards, sorting, grouping), `item-actions.js` and `sockets.js`. |
 | `scripts/adapter/system-imports.js` | Imports of system functions that are not on `game.cyphersystem`. Highest coupling risk. |
 | `scripts/adapter/system-dark.js` | Dark theme for the system's own windows. |
+| `scripts/adapter/xp-pool.js` | XP as a pool in the roll dialog, and fixes for the system's XP gaps. |
 | `scripts/adapter/chat-cards.js` | Chat card disclosure: starting state of item text and roll details. |
 | `scripts/adapter/system-ui.js` | Dark theme and pool names for the system's roll dialog, item sheets and chat cards. |
 | `scripts/adapter/ruler.js` | Per-actor movement ranges on the token ruler. |

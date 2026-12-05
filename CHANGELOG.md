@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc.10 — XP in the All-in-One roller
+
+- **Fix: rerolling an XP roll from its chat card no longer crashes.** The system's reroll looks up the Edge of an "xp" pool that doesn't exist and threw a TypeError, so nothing happened. Just before an XP reroll the module now gives the actor a temporary, unsaved XP entry with no Edge; the reroll completes and still reports XP.
+- **Fix: Roll and Pay no longer grey out with enough XP.** The system counts available XP as 0, so after switching to XP it reported "Not enough XP points!" and disabled both buttons on the next change. The dialog now checks the cost against the character's XP: the message and disabled buttons stay only when XP is really short (or Effort is too high).
+- **Fix: Regain points on an XP chat card refunds the XP.** The system posted the message but returned nothing.
+- The roll dialog's data is read from `app.object` (system 3.5.2) or `app.options.data` (the system's next version), so XP keeps working when it updates.
+- New `tools/harness/xp-test.mjs` covers all three. With the fixes disabled, five of its checks fail.
+
 ## 1.0.0-rc.9
 
 - **Fix: the editors' edit button centres its icon.** Foundry's button styles give icons a right margin meant for buttons with a label; the edit button now gets the sheet's icon-button treatment (no padding, gap or icon margin), like every other icon button on the sheet.

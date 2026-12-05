@@ -72,8 +72,8 @@ Build for both 3.5.2 and `develop` at once, so nothing waits on the release date
 1. Harness first: derive fixtures from the Data Models when `template.json` is absent; render
    AppV2 system sheets in `system-render.mjs`; run every suite against both checkouts
    (`CYPHER_SYSTEM` pointing at each).
-2. Roll dialog: read `app.options.data` with `app.object` as fallback; re-add the XP option and pool
-   names on every render (already per render); keep the one-time XP switch guard.
+2. Roll dialog: done in 1.0.0-rc.10 (`xp-pool.js` reads `app.object` or `app.options.data`). Re-test
+   XP on `develop` once the harness renders its dialog.
 3. Dark system windows: re-shoot every sheet and tab on `develop`, retarget selectors to the AppV2
    structure, keep 3.5.2 passing.
 4. Item-sheet fields: confirm flags save through `ItemSheetV2`; adjust if the form drops them.
