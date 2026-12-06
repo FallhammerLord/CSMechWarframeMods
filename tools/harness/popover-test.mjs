@@ -6,6 +6,7 @@ import http from "node:http";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {createRequire} from "node:module";
+import {loadSystemTemplate} from "./system-data.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -36,9 +37,11 @@ window.CardPopover = CardPopover;
 window.ready = true;
 </script></head><body style="margin:0;background:#333"></body></html>`;
 
+const SYSTEM_TEMPLATE = await loadSystemTemplate(CS);
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
   if (url === "/test.html") return res.end(PAGE);
+  if (url === "/cs/template.json") return res.end(JSON.stringify(SYSTEM_TEMPLATE));
   const file = url.startsWith("/hb/") ? path.join(HERE, "node_modules/handlebars/dist", url.slice(4))
     : url.startsWith("/cs/") ? path.join(CS, url.slice(4)) : path.join(ROOT, url);
   fs.readFile(file, (err, data) => {

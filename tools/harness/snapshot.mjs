@@ -7,12 +7,14 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {createRequire} from "node:module";
 import Handlebars from "handlebars";
+import {loadSystemTemplate} from "./system-data.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
-const OUT = path.join(HERE, "out");
+const OUT = process.env.HARNESS_OUT ?? path.join(HERE, "out");
 const BASE = path.join(HERE, "baseline");
 const CS = process.env.CYPHER_SYSTEM;
+const SYSTEM_TEMPLATE = await loadSystemTemplate(CS);
 const require = createRequire(process.env.PLAYWRIGHT_MODULES ?? import.meta.url);
 const {chromium} = require("playwright");
 const executablePath = process.env.CHROMIUM_PATH;
@@ -73,7 +75,7 @@ function systemWindow(kind) {
   H.registerHelper("editor", html => new H.SafeString(`<div class="editor"><div class="editor-content">${html}</div></div>`));
   const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   for (const f of walk(path.join(CS, "templates"))) H.registerPartial(`systems/cyphersystem/${path.relative(CS, f)}`, fs.readFileSync(f, "utf8"));
-  const tpl = JSON.parse(fs.readFileSync(path.join(CS, "template.json"), "utf8"));
+  const tpl = SYSTEM_TEMPLATE;
   const sys = t => { const d = structuredClone(tpl.Item[t]); for (const n of d.templates ?? []) Object.assign(d, structuredClone(tpl.Item.templates[n])); delete d.templates; return d; };
   const desc = "<p><strong>Level:</strong> 5</p><p>Text <a class='content-link'>Link</a></p><h4>Notes</h4><hr>";
   const item = (type, tab) => {

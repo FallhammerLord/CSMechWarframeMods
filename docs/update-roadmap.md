@@ -69,9 +69,9 @@ Gains:
 
 **Phase 1: Cypher System next release (prepare now, ship when it publishes).**
 Build for both 3.5.2 and `develop` at once, so nothing waits on the release date.
-1. Harness first: derive fixtures from the Data Models when `template.json` is absent; render
-   AppV2 system sheets in `system-render.mjs`; run every suite against both checkouts
-   (`CYPHER_SYSTEM` pointing at each).
+1. Harness first: done. `system-data.mjs` derives defaults from the Data Models when `template.json`
+   is absent, `system-render.mjs` renders the ApplicationV2 sheets, and `check.sh` runs every suite
+   against both checkouts. On `develop` the adapter's output is identical to 3.5.2.
 2. Roll dialog: done in 1.0.0-rc.10 (`xp-pool.js` reads `app.object` or `app.options.data`). Re-test
    XP on `develop` once the harness renders its dialog.
 3. Dark system windows: re-shoot every sheet and tab on `develop`, retarget selectors to the AppV2
@@ -79,7 +79,8 @@ Build for both 3.5.2 and `develop` at once, so nothing waits on the release date
 4. Item-sheet fields: confirm flags save through `ItemSheetV2`; adjust if the form drops them.
 5. Detached sheets: open system item sheets and the roll dialog with `renderChild` when they are
    ApplicationV2; update the README's Known limitations.
-6. Tolerate the `"Equipment}"` sorting value; report it upstream.
+6. `"Equipment}"` sorting: already tolerated (an unknown category falls back to the type's main
+   list). Still to report upstream.
 7. When the release publishes: bump the system `compatibility.verified`, run the checklist, release.
 
 **Phase 2: Foundry V15 (watch).** No V15 notes yet. Track its deprecations; the module's own windows

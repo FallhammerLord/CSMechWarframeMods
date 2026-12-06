@@ -25,7 +25,7 @@ prose-mirror.content-sized .editor-content{position:unset}
 prose-mirror > button.toggle{position:absolute;top:4px;right:4px;width:28px;height:28px}
 .application button{display:flex;gap:6px;padding:0 8px;align-items:center} .application button > i{margin-right:4px}`;
 const css = fs.readFileSync(path.join(ROOT, "styles/card-sheet.css"), "utf8");
-const sheet = fs.readFileSync(path.join(HERE, "out/out-notes.html"), "utf8");
+const sheet = fs.readFileSync(path.join(process.env.HARNESS_OUT ?? path.join(HERE, "out"), "out-notes.html"), "utf8");
 const MENU = '<menu class="editor-menu"><button type="button">B</button><button type="button">Save</button></menu>';
 const TEXT = '<div class="editor-content ProseMirror" contenteditable="true"><p>start</p></div>';
 const views = {

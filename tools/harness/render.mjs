@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import Handlebars from "handlebars";
+import {loadSystemTemplate} from "./system-data.mjs";
 
 // Renders every sheet state to out/*.html through the real adapter and templates, with Foundry
 // mocked. Needs a Cypher System checkout: CYPHER_SYSTEM=/path/to/cyphersystem node render.mjs
@@ -9,9 +10,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const CS = process.env.CYPHER_SYSTEM;
 if (!CS) throw new Error("Set CYPHER_SYSTEM to a Cypher System checkout.");
-fs.mkdirSync(path.join(HERE, "out"), {recursive: true});
-process.chdir(path.join(HERE, "out"));
-const tpl = JSON.parse(fs.readFileSync(`${CS}/template.json`, "utf8"));
+const OUT = process.env.HARNESS_OUT ?? path.join(HERE, "out");
+fs.mkdirSync(OUT, {recursive: true});
+process.chdir(OUT);
+const tpl = await loadSystemTemplate(CS);
 const csLang = JSON.parse(fs.readFileSync(`${CS}/lang/en.json`, "utf8"));
 const myLang = JSON.parse(fs.readFileSync(`${ROOT}/lang/en.json`, "utf8"));
 
@@ -67,7 +69,7 @@ const MOD = "modules/cypher-card-sheet/templates/";
 function compile(p) { return H.compile(fs.readFileSync(path.join(ROOT, p.replace("modules/cypher-card-sheet/", "")), "utf8"), {strict: false}); }
 for (const f of fs.readdirSync(`${ROOT}/templates/parts`)) H.registerPartial(`${MOD}parts/${f}`, fs.readFileSync(`${ROOT}/templates/parts/${f}`, "utf8"));
 
-// Mock documents from the system's template.json
+// Mock documents from the system's defaults (template.json, or its Data Models)
 const clone = o => structuredClone(o);
 function itemSystem(type) {
   const def = tpl.Item[type]; let sys = {};

@@ -10,7 +10,7 @@ import {createRequire} from "node:module";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const CS = process.env.CYPHER_SYSTEM;
-const OUT = path.join(HERE, "out");
+const OUT = process.env.HARNESS_OUT ?? path.join(HERE, "out");
 const SHOTS = path.join(OUT, "sys-shots");
 fs.mkdirSync(SHOTS, {recursive: true});
 const require = createRequire(process.env.PLAYWRIGHT_MODULES ?? import.meta.url);

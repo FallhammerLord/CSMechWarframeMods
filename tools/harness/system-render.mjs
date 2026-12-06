@@ -2,16 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import Handlebars from "handlebars";
+import {loadSystemTemplate} from "./system-data.mjs";
 
 // Renders the Cypher System's own sheets and forms to out/sys-*.html with the system's real sheet
-// classes (getData) and templates, Foundry mocked, for checking the dark theme on system windows.
+// classes and templates, Foundry mocked, for checking the dark theme on system windows. Handles
+// both the AppV1 sheets of 3.5.2 (getData) and the ApplicationV2 sheets of its rework
+// (_prepareContext, PARTS, TABS). Set HARNESS_OUT to write elsewhere than out/.
 // Usage: CYPHER_SYSTEM=/path/to/cyphersystem node system-render.mjs
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const CS = process.env.CYPHER_SYSTEM;
 if (!CS) throw new Error("Set CYPHER_SYSTEM to a Cypher System checkout.");
-fs.mkdirSync(path.join(HERE, "out"), {recursive: true});
-const tpl = JSON.parse(fs.readFileSync(`${CS}/template.json`, "utf8"));
+const OUT = process.env.HARNESS_OUT ?? path.join(HERE, "out");
+fs.mkdirSync(OUT, {recursive: true});
+const tpl = await loadSystemTemplate(CS);
 const lang = JSON.parse(fs.readFileSync(`${CS}/lang/en.json`, "utf8"));
 
 // Foundry mocks
@@ -33,12 +37,54 @@ const Base = class {
       limited: false, options: this.options, cssClass: "editable"};
   }
 };
+// ApplicationV2 stand-ins: options merged down the class chain, TABS, PARTS and context.
+class ApplicationV2 {
+  static DEFAULT_OPTIONS = {};
+  static PARTS = {};
+  static TABS = {};
+  constructor(options = {}) {
+    const chain = [];
+    for (let c = this.constructor; c && c !== Object; c = Object.getPrototypeOf(c)) chain.unshift(c);
+    const copy = v => (Array.isArray(v) ? v.map(copy) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);
+    // Like Foundry, options merge down the chain and `classes` accumulate.
+    this.options = chain.reduce((o, c) => {
+      if (!Object.hasOwn(c, "DEFAULT_OPTIONS")) return o;
+      const classes = [...o.classes, ...(c.DEFAULT_OPTIONS.classes ?? [])];
+      return Object.assign(mergeObject(o, copy(c.DEFAULT_OPTIONS)), {classes: [...new Set(classes)]});
+    }, {classes: []});
+    mergeObject(this.options, options);
+    this.tabGroups = {};
+  }
+  get isEditable() { return true; }
+  _configureRenderOptions(options) { options.parts ??= Object.keys(this.constructor.PARTS); }
+  async _prepareContext() { return {}; }
+  async _preparePartContext(partId, context) { return context; }
+  _prepareTabs(group) {
+    const config = this.constructor.TABS[group];
+    if (!config) return {};
+    const active = this.tabGroups[group] ??= config.initial ?? config.tabs[0]?.id;
+    return Object.fromEntries(config.tabs.map(t => [t.id, {...t, group, active: t.id === active,
+      cssClass: [t.cssClass, t.id === active ? "active" : ""].filter(Boolean).join(" "), label: t.label ? localize(t.label) : ""}]));
+  }
+}
+class DocumentSheetV2 extends ApplicationV2 {
+  get document() { return this.options.document; }
+  get actor() { return this.document; }
+  get item() { return this.document; }
+  async _prepareContext(options) {
+    const doc = this.document;
+    return {...await super._prepareContext(options), document: doc, source: doc, fields: {}, editable: true, owner: true, limited: false, user: game.user};
+  }
+}
+const isV2 = Sheet => Sheet.prototype instanceof ApplicationV2;
 const anyClass = new Proxy({}, {get: () => Base});
+const v2Api = {ApplicationV2, DocumentSheetV2, HandlebarsApplicationMixin: B => class extends B {}, DialogV2: ApplicationV2};
+const v2Sheets = {ActorSheetV2: DocumentSheetV2, ItemSheetV2: DocumentSheetV2, DocumentSheetV2};
 globalThis.Handlebars = Handlebars;
 globalThis.foundry = {
   utils: {getProperty, setProperty, mergeObject, duplicate: o => structuredClone(o), deepClone: o => structuredClone(o)},
   appv1: {sheets: anyClass, api: anyClass},
-  applications: {api: anyClass, sheets: anyClass, ux: {TextEditor: {implementation: {enrichHTML: async h => h ?? ""}}},
+  applications: {api: new Proxy(v2Api, {get: (t, k) => t[k] ?? Base}), sheets: new Proxy(v2Sheets, {get: (t, k) => t[k] ?? Base}), ux: {TextEditor: {implementation: {enrichHTML: async h => h ?? ""}}},
     handlebars: {loadTemplates: async () => {}}},
   documents: {collections: {Actors: {}, Items: {}}},
   data: {fields: new Proxy({}, {get: () => class { constructor(o) { Object.assign(this, o); } }})}
@@ -92,6 +138,10 @@ H.registerHelper("gte", (a, b) => a >= b);
 H.registerHelper("lte", (a, b) => a <= b);
 H.registerHelper("rangePicker", o => new H.SafeString(`<input type="range" name="${o.hash.name}" value="${o.hash.value}" min="${o.hash.min}" max="${o.hash.max}" step="${o.hash.step}"><span class="range-value">${o.hash.value}</span>`));
 H.registerHelper("filePicker", o => new H.SafeString(`<button type="button" class="file-picker" data-type="${o.hash.type}" data-target="${o.hash.target}"><i class="fas fa-file-import fa-fw"></i></button>`));
+// Foundry core's tab navigation partial (ApplicationV2 sheets), approximated from core v13+.
+H.registerPartial("templates/generic/tab-navigation.hbs", `<nav class="sheet-tabs tabs" aria-roledescription="Form Tab Navigation">
+  {{#each tabs}}<a class="{{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}"{{#if tooltip}} data-tooltip="{{localize tooltip}}"{{/if}}>
+  {{#if icon}}<i class="{{icon}}" inert></i>{{/if}}{{#if label}}<span>{{localize label}}</span>{{/if}}</a>{{/each}}</nav>`);
 (function partials(dir) {
   for (const f of fs.readdirSync(path.join(CS, "templates", dir), {withFileTypes: true})) {
     const rel = path.join(dir, f.name);
@@ -100,7 +150,7 @@ H.registerHelper("filePicker", o => new H.SafeString(`<button type="button" clas
   }
 })("");
 
-// Documents from template.json
+// Documents from the system's defaults (template.json, or its Data Models)
 const clone = o => structuredClone(o);
 const withTemplates = (group, type) => {
   const def = clone(group[type]);
@@ -115,14 +165,15 @@ function mkItem(type, name, patch = {}) {
   for (const [p, v] of Object.entries(patch)) setProperty(system, p, v);
   const id = `item${++n}`.padEnd(16, "x");
   return {id, _id: id, name, type, img: `systems/cyphersystem/icons/items/${type}.svg`, system, flags: {},
-    getFlag: () => undefined, isOwner: true, permission: 3};
+    getFlag: () => undefined, isOwner: true, permission: 3, update: async () => {}};
 }
 function mkActor(type, name, items, patch = {}) {
   const system = withTemplates(tpl.Actor, type);
   for (const [p, v] of Object.entries(patch)) setProperty(system, p, v);
   const list = Object.assign([...items], {get: id => items.find(i => i.id === id), contents: items});
   const actor = {id: `${type}1`, uuid: `Actor.${type}1`, name, type, img: "icons/svg/mystery-man.svg", system, items: list,
-    flags: {}, getFlag: () => undefined, isOwner: true, permission: 3, limited: false, prototypeToken: {texture: {src: ""}}};
+    flags: {}, getFlag: () => undefined, isOwner: true, permission: 3, limited: false, prototypeToken: {texture: {src: ""}},
+    update: async () => {}};
   for (const i of items) i.parent = i.actor = actor;
   return actor;
 }
@@ -141,12 +192,34 @@ const windowHtml = (classes, title, inner) => `<div class="app window-app ${clas
   <header class="window-header flexrow"><h4 class="window-title">${title}</h4></header>
   <section class="window-content">${inner}</section></div>`;
 
+// Wrap in a Foundry ApplicationV2 window.
+const windowV2Html = (classes, title, inner) => `<form class="application sheet ${classes.join(" ")}" style="width:auto">
+  <header class="window-header"><h1 class="window-title">${title}</h1></header>
+  <section class="window-content">${inner}</section></form>`;
+
+async function renderV2(name, Sheet, object) {
+  const sheet = new Sheet(object.type ? {document: object} : {});
+  const options = {};
+  sheet._configureRenderOptions(options);
+  const context = await sheet._prepareContext(options);
+  let html = "";
+  for (const part of options.parts) {
+    const config = Sheet.PARTS[part];
+    if (!config) continue;
+    const partContext = await sheet._preparePartContext(part, {...context}, options);
+    html += Handlebars.compile(fs.readFileSync(path.join(CS, config.template.replace("systems/cyphersystem/", "")), "utf8"))(partContext);
+  }
+  fs.writeFileSync(path.join(OUT, `sys-${name}.html`), windowV2Html(sheet.options.classes, object.name, html));
+  console.log(`sys-${name}.html`, html.length, "(ApplicationV2)");
+}
+
 async function renderSheet(name, Sheet, object, extraData = {}) {
+  if (isV2(Sheet)) return renderV2(name, Sheet, object);
   const sheet = new Sheet(object);
   sheet.actor = sheet.item = object;
   const data = {...await sheet.getData(), ...extraData};
   const html = Handlebars.compile(fs.readFileSync(path.join(CS, sheet.template.replace("systems/cyphersystem/", "")), "utf8"))(data);
-  fs.writeFileSync(path.join(HERE, "out", `sys-${name}.html`), windowHtml(sheet.options.classes, object.name, html));
+  fs.writeFileSync(path.join(OUT, `sys-${name}.html`), windowHtml(sheet.options.classes, object.name, html));
   console.log(`sys-${name}.html`, html.length);
 }
 

@@ -28,6 +28,20 @@ node unit-test.mjs
 Tests the adapter's own logic with Foundry mocked: depletion parsing, socket layout and
 eligibility, charges, artifact links and effect stars. Needs no system checkout or browser.
 
+## Both Cypher System versions
+
+```sh
+./check.sh /path/to/cyphersystem-3.5.2 /path/to/cyphersystem-develop
+```
+
+Runs the unit tests once, then render, popover, chat, editor, XP and system-sheet checks against each
+checkout, writing to `out/<folder>/`, and compares the adapter's output with the first checkout's.
+`system-data.mjs` supplies the system's document defaults from `template.json` (3.5.2) or, when
+that file is gone, from the system's Data Models (its rework on `develop`). `system-render.mjs`
+renders the AppV1 sheets of 3.5.2 and the ApplicationV2 sheets of the rework.
+
+Every script takes `HARNESS_OUT` to write somewhere other than `out/`.
+
 ## Render
 
 ```sh
