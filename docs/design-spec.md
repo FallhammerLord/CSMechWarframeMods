@@ -528,3 +528,5 @@ XP as missing (baseline 3.5.2); the module covers them without changing system c
 - **Regain points:** a capture-phase listener refunds `system.basic.xp` for the card's own user and
   an owner; the system's handler then posts its message.
 - The dialog's data is `app.object` (AppV1, 3.5.2) or `app.options.data` (AppV2, system `develop`).
+
+**Rework support (1.0.0-rc.11).** On the system's ApplicationV2 rework the window itself is the form and the light background is `.window-content > .background-image`; `system-dark.js` paints it and the CSS covers it alongside the AppV1 form. Roll-for-level moved from `.rollForLevel` to `[data-action="rollForLevel"]`; both are styled.

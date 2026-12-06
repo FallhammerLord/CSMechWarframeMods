@@ -2526,9 +2526,11 @@
 .ccs-aio.ccs-sys-dark .window-content,
 .ccs-aio.ccs-sys-dark .window-content form,
 .ccs-aio.ccs-sys-dark .window-content form.background-image,
+.ccs-aio.ccs-sys-dark .window-content > .background-image,
 .ccs-sys-sheet.ccs-sys-dark .window-content,
 .ccs-sys-sheet.ccs-sys-dark .window-content form,
-.ccs-sys-sheet.ccs-sys-dark .window-content form.background-image {
+.ccs-sys-sheet.ccs-sys-dark .window-content form.background-image,
+.ccs-sys-sheet.ccs-sys-dark .window-content > .background-image {
   background: var(--ccs-bg) !important;
   background-image: none !important;
   color: var(--ccs-text);
@@ -2726,6 +2728,7 @@
 .ccs-sys-sheet.ccs-sys-dark .tag-inactive,
 .ccs-sys-sheet.ccs-sys-dark .disabled,
 .ccs-sys-sheet.ccs-sys-dark .rollForLevel i,
+.ccs-sys-sheet.ccs-sys-dark [data-action="rollForLevel"] i,
 .ccs-sys-sheet.ccs-sys-dark .tag-items i {
   color: var(--ccs-muted);
 }
@@ -2735,6 +2738,7 @@
 }
 
 .ccs-sys-sheet.ccs-sys-dark .rollForLevel,
+.ccs-sys-sheet.ccs-sys-dark [data-action="rollForLevel"],
 .ccs-sys-sheet.ccs-sys-dark .tag-items,
 .ccs-sys-sheet.ccs-sys-dark .cypher-note {
   border-color: var(--ccs-line-strong);

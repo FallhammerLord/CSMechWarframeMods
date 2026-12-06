@@ -74,8 +74,9 @@ Build for both 3.5.2 and `develop` at once, so nothing waits on the release date
    against both checkouts. On `develop` the adapter's output is identical to 3.5.2.
 2. Roll dialog: done in 1.0.0-rc.10 (`xp-pool.js` reads `app.object` or `app.options.data`). Re-test
    XP on `develop` once the harness renders its dialog.
-3. Dark system windows: re-shoot every sheet and tab on `develop`, retarget selectors to the AppV2
-   structure, keep 3.5.2 passing.
+3. Dark system windows: done in 1.0.0-rc.11. Every sheet and tab re-shot on `develop`; the
+   background now sits on `.window-content > .background-image` (was a form), and roll-for-level
+   is `[data-action="rollForLevel"]`. All 46 other system classes the dark CSS targets are unchanged.
 4. Item-sheet fields: confirm flags save through `ItemSheetV2`; adjust if the form drops them.
 5. Detached sheets: open system item sheets and the roll dialog with `renderChild` when they are
    ApplicationV2; update the README's Known limitations.

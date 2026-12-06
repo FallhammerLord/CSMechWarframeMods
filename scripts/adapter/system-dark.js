@@ -45,8 +45,10 @@ export function applySystemDark(root, dark, ...classes) {
     root.classList.remove("theme-light");
     root.classList.add("themed", "theme-dark");
   }
+  // The system's background is a form inside the window (AppV1, 3.5.2) or a div.background-image
+  // inside the form window (ApplicationV2, its rework).
   const surfaces = [root, root.querySelector(".window-content"), root.querySelector(".window-content > form"),
-    root.querySelector(".sheet-body")].filter(Boolean);
+    root.querySelector(".window-content > .background-image"), root.querySelector(".sheet-body")].filter(Boolean);
   for (const el of surfaces) {
     if (dark) {
       el.style.setProperty("background", "#0f131a", "important");

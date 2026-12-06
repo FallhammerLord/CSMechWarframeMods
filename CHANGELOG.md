@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.11 — ready for the Cypher System's rework
+
+- **Dark system windows work on the system's upcoming rework** (its ApplicationV2 sheets, on `develop` after 3.5.2). The rework moves the light background from a form inside the window to a `div.background-image`; the dark theme now covers both, so the headers of the actor sheets, item sheets, roll dialog and Sheet Customization go dark there too. Roll-for-level buttons are matched by their new `data-action` as well as the old class.
+- Checked by rendering every actor sheet, item sheet and form of both 3.5.2 and the rework in the harness, light and dark. With 3.5.2 nothing changes (snapshot check).
+- **Harness:** runs against both system versions (`check.sh`), builds test data from the rework's Data Models, and renders its ApplicationV2 sheets. On the rework the sheet's own data is identical to 3.5.2.
+
 ## 1.0.0-rc.10 — XP in the All-in-One roller
 
 - **Fix: rerolling an XP roll from its chat card no longer crashes.** The system's reroll looks up the Edge of an "xp" pool that doesn't exist and threw a TypeError, so nothing happened. Just before an XP reroll the module now gives the actor a temporary, unsaved XP entry with no Edge; the reroll completes and still reports XP.
