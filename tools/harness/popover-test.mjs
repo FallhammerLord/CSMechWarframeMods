@@ -235,7 +235,8 @@ for (const inFrame of [false, true]) {
     check(`${where}: clicking elsewhere still closes it`, !(await isOpen()));
     await page.evaluate(() => { document.querySelector(".item-sheet").remove(); window.itemSheets = {}; });
   } else {
-    // Detached: the item sheet opens in the main window as usual.
+    // Detached: the card sheet opens the item sheet (in its window when it can, card-sheet.js
+    // openChild); without that hook it opens in the main window as before.
     await page.evaluate(() => window.sheetDoc.querySelector(".ccs-sheet").remove());
     await mountSheet(40, 500, true);
     await open(); await wait(200);
@@ -243,6 +244,12 @@ for (const inFrame of [false, true]) {
     check(`${where}: Edit opens the item sheet in the main window`, await page.evaluate(() => !!document.querySelector(".item-sheet")) && await isOpen());
     await escape(); await wait(50);
     await page.evaluate(() => { document.querySelector(".item-sheet").remove(); window.itemSheets = {}; });
+    await open(); await wait(200);
+    await page.evaluate(() => { window.sheet.openChild = app => { window.openedChild = app; }; });
+    await click('[data-popover-action="editItem"]'); await wait(50);
+    check(`${where}: Edit on a detached sheet goes through the card sheet's openChild`, await page.evaluate(() => !!window.openedChild && !document.querySelector(".item-sheet")));
+    await escape(); await wait(50);
+    await page.evaluate(() => { delete window.sheet.openChild; window.itemSheets = {}; });
   }
   await page.evaluate(() => { window.sheetDoc.querySelector(".ccs-sheet").remove(); document.querySelector("iframe")?.remove(); });
 }

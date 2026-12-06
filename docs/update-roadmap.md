@@ -78,8 +78,9 @@ Build for both 3.5.2 and `develop` at once, so nothing waits on the release date
    background now sits on `.window-content > .background-image` (was a form), and roll-for-level
    is `[data-action="rollForLevel"]`. All 46 other system classes the dark CSS targets are unchanged.
 4. Item-sheet fields: confirm flags save through `ItemSheetV2`; adjust if the form drops them.
-5. Detached sheets: open system item sheets and the roll dialog with `renderChild` when they are
-   ApplicationV2; update the README's Known limitations.
+5. Detached sheets: done in 1.0.0-rc.12. `openChild` (card sheet) opens ApplicationV2 item sheets as children of a
+   detached sheet; a roll started on the sheet moves its All-in-One dialog in (`joinDetachedSheet`).
+   Needs a live check on `develop`: `renderChild` on an already-open dialog is per Foundry's docs.
 6. `"Equipment}"` sorting: already tolerated (an unknown category falls back to the type's main
    list). Still to report upstream.
 7. When the release publishes: bump the system `compatibility.verified`, run the checklist, release.

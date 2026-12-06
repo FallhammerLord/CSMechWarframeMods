@@ -26,7 +26,7 @@ Sheet data the system doesn't know about (sockets, links, charges, effect stars,
 ## Known limitations
 
 - Giving an artifact to another character leaves its socketed cyphers with the original owner, and items linked to it need the link picked again.
-- On a detached sheet, the system's All-in-One dialog, item sheets, the portrait's right-click menu, the add-item dialog and the tag-delete confirmation open in the main window.
+- On a detached sheet, the portrait's right-click menu, the add-item dialog and the tag-delete confirmation open in the main window. With Cypher System 3.5.2 so do its All-in-One dialog and item sheets; after its ApplicationV2 rework they open in the sheet's window.
 - On the default sheet, socketed cyphers show as ordinary cyphers.
 - If there isn't room beside the large card, an item sheet opened with **Edit** partly sits under it.
 - Dark system windows hide the GM's sheet background choice. After switching Foundry's theme, reopen any open system windows.

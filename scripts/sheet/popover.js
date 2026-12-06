@@ -21,7 +21,10 @@ const MIN_HEIGHT = 200;
  * dataset. Charges and sockets act on the artifact: the item itself, or its linked artifact.
  */
 const ACTIONS = {
-  payItem: (actor, item) => cs.payItem(actor, item),
+  payItem: (actor, item, data, m) => {
+    m.noteDialogOrigin();
+    return cs.payItem(actor, item);
+  },
   castSpell: (actor, item) => cs.castSpell(actor, item),
   quantityDown: (actor, item) => cs.adjustQuantity(item, -1),
   quantityUp: (actor, item) => cs.adjustQuantity(item, 1),
@@ -322,9 +325,14 @@ class CardPopoverManager {
     return {left: Math.round(left), top: Math.round(Math.max(r.top, MARGIN)), width};
   }
 
+  /** The card sheet is starting a roll whose dialog may join its window. */
+  noteDialogOrigin() {
+    this.#sheet?.noteDialogOrigin?.();
+  }
+
   /**
-   * Open an item's sheet beside the large card (right, else left), clamped to the window. A
-   * detached sheet's large card is in another window, so there the item sheet opens as usual.
+   * Open an item's sheet beside the large card (right, else left), clamped to the window. On a
+   * detached sheet, the card sheet opens it (in its window when it can, see openChild).
    */
   openEditor(item) {
     const app = item.sheet;
@@ -332,7 +340,10 @@ class CardPopoverManager {
     this.#editors.add(app);
     const V2 = foundry.applications.api?.ApplicationV2;
     const v2 = V2 && app instanceof V2;
-    if (this.#doc !== document) return v2 ? app.render({force: true}) : app.render(true);
+    if (this.#doc !== document) {
+      if (this.#sheet?.openChild) return this.#sheet.openChild(app);
+      return v2 ? app.render({force: true}) : app.render(true);
+    }
     const width = Number(app.position?.width) || Number(app.options?.width ?? app.options?.position?.width) || 575;
     const height = Number(app.position?.height) || Number(app.options?.height ?? app.options?.position?.height) || 675;
     const pos = this.besidePosition(width);

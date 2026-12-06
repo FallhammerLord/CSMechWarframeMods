@@ -530,3 +530,5 @@ XP as missing (baseline 3.5.2); the module covers them without changing system c
 - The dialog's data is `app.object` (AppV1, 3.5.2) or `app.options.data` (AppV2, system `develop`).
 
 **Rework support (1.0.0-rc.11).** On the system's ApplicationV2 rework the window itself is the form and the light background is `.window-content > .background-image`; `system-dark.js` paints it and the CSS covers it alongside the AppV1 form. Roll-for-level moved from `.rollForLevel` to `[data-action="rollForLevel"]`; both are styled.
+
+**Detached sheets and the rework (1.0.0-rc.12).** `CypherCardSheet#openChild(app)` opens a window from the sheet: an ApplicationV2 window on a detached sheet goes through `renderChild` (Foundry: rendered in the parent's window, moves and closes with it); otherwise it renders as before. The large card's Edit and the tag edit use it. Roll actions on the sheet and the large card's Pay call `noteDialogOrigin()`; the roll dialog hook calls `joinDetachedSheet`, which moves an ApplicationV2 dialog into a detached sheet's window once per noted roll and returns early so the re-render there applies XP, theme and pool names.

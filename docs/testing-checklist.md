@@ -18,6 +18,7 @@ In `tools/harness`, with the environment from its README:
 - [ ] `node chat-test.mjs` passes.
 - [ ] `node editor-test.mjs` passes.
 - [ ] `node xp-test.mjs` passes.
+- [ ] `node detach-test.mjs` passes (or run `./check.sh` with each system checkout).
 
 ## Load
 
@@ -84,6 +85,7 @@ In `tools/harness`, with the environment from its README:
 
 - [ ] Detach the sheet (window header). Large card, picker and preview open in the detached window.
 - [ ] Custom card frames show in the detached window.
+- [ ] With the system's rework (develop): Edit on a large card and a d20 roll open the item sheet and the All-in-One dialog in the detached window. A hotbar roll keeps its dialog in the main window.
 - [ ] Re-attach: the large card closes, and the sheet works as before.
 
 ## Tested with

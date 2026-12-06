@@ -36,12 +36,25 @@ const darkFor = (actor, root) => (usesCardSheet(actor)
   ? effectiveTheme(actor.sheet) !== "theme-light"
   : systemDarkWanted(root.ownerDocument));
 
+/**
+ * A roll started on a detached card sheet: move its All-in-One dialog into the sheet's window.
+ * Only an ApplicationV2 dialog can move (the system's rework); 3.5.2's AppV1 dialog stays put.
+ */
+export function joinDetachedSheet(app, root, sheet) {
+  if (!(app instanceof foundry.applications.api.ApplicationV2) || !sheet?.isDetached) return false;
+  if (root.ownerDocument === sheet.element.ownerDocument || !sheet.claimDialog()) return false;
+  sheet.renderChild(app, {force: true});
+  return true;
+}
+
 function onRenderRollDialog(app, html) {
   const actor = fromUuidSync(dialogData(app)?.actorUuid ?? "");
   const root = rootOf(app, html);
   if (!root) return;
   applySystemDark(root, darkFor(actor, root), "ccs-aio");
   if (!usesCardSheet(actor)) return;
+  // Moved: it re-renders in the sheet's window, where the rest of this hook runs.
+  if (joinDetachedSheet(app, root, actor.sheet)) return;
   enableXpPool(app, root, actor);
   applyPoolNames(root.querySelector(".window-content") ?? root, actor, {skip: null});
 }

@@ -10,6 +10,7 @@ failed=0
 run() { if "$@" > /tmp/ccs-check.$$ 2>&1; then echo "  ✓ $*" | cut -c1-90; else echo "  ✗ $*"; tail -5 /tmp/ccs-check.$$; failed=1; fi; }
 
 node unit-test.mjs > /dev/null 2>&1 && echo "✓ unit tests" || { echo "✗ unit tests"; failed=1; }
+node detach-test.mjs > /dev/null 2>&1 && echo "✓ detached-window tests" || { echo "✗ detached-window tests"; failed=1; }
 first=""
 for cs in "$@"; do
   name=$(basename "$(dirname "$cs")")-$(basename "$cs")

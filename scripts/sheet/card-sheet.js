@@ -296,6 +296,34 @@ export class CypherCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return !!this.element && this.element.ownerDocument !== document;
   }
 
+  /** Whether the sheet is in a detached window. */
+  get isDetached() {
+    return this.#detached;
+  }
+
+  /**
+   * Open a Foundry or system window from the sheet. Detached, an ApplicationV2 window opens as a
+   * child, in the sheet's window; AppV1 windows (Cypher System 3.5.2) can't, and open as usual.
+   */
+  openChild(app) {
+    if (!(app instanceof foundry.applications.api.ApplicationV2)) return app.render(true);
+    if (this.#detached && typeof this.renderChild === "function") return this.renderChild(app, {force: true});
+    return app.render({force: true});
+  }
+
+  /** The sheet is starting a roll: its All-in-One dialog may join the sheet's window (system-ui.js). */
+  #dialogUntil = 0;
+  noteDialogOrigin() {
+    this.#dialogUntil = Date.now() + 5000;
+  }
+
+  /** Whether a dialog that just opened came from this sheet's roll; answers once. */
+  claimDialog() {
+    const mine = Date.now() < this.#dialogUntil;
+    this.#dialogUntil = 0;
+    return mine;
+  }
+
   /**
    * Open a window the sheet owns. Detached, it opens as a child, in the sheet's window; attached,
    * exactly as before (`open`).
@@ -543,6 +571,7 @@ export class CypherCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!item) return;
     const card = cs.cardData(item, this.actor);
     if (card.canRoll && !this.isEditable) return;
+    this.noteDialogOrigin();
     return cs.rollItem(this.actor, item);
   }
 
@@ -563,7 +592,8 @@ export class CypherCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onEditTag(event, target) {
-    this.#itemFrom(target)?.sheet.render(true);
+    const sheet = this.#itemFrom(target)?.sheet;
+    if (sheet) this.openChild(sheet);
   }
 
   static async #onDeleteTag(event, target) {
@@ -586,7 +616,9 @@ export class CypherCardSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onStatRoll(event, target) {
-    if (this.isEditable) return cs.rollStat(this.actor, target.dataset.pool);
+    if (!this.isEditable) return;
+    this.noteDialogOrigin();
+    return cs.rollStat(this.actor, target.dataset.pool);
   }
 
   static #onXpAdjust(event, target) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.12 — system windows in a detached sheet
+
+- **On a detached card sheet, the system's windows open in the sheet's window** once the Cypher System ships its ApplicationV2 rework: item sheets opened with **Edit** (large card) or a tag's edit, and the All-in-One dialog of a roll started on the sheet. They move with the sheet and close with it, as Foundry's child windows do.
+- A roll started elsewhere (hotbar, chat) keeps its dialog in the main window. With Cypher System 3.5.2 nothing changes: its AppV1 windows can't open in another window.
+- New `tools/harness/detach-test.mjs`; `check.sh` runs it.
+
 ## 1.0.0-rc.11 — ready for the Cypher System's rework
 
 - **Dark system windows work on the system's upcoming rework** (its ApplicationV2 sheets, on `develop` after 3.5.2). The rework moves the light background from a form inside the window to a `div.background-image`; the dark theme now covers both, so the headers of the actor sheets, item sheets, roll dialog and Sheet Customization go dark there too. Roll-for-level buttons are matched by their new `data-action` as well as the old class.
